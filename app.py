@@ -970,8 +970,9 @@ def _resolve_vote_lookup_name(name: str) -> str:
 
 def _get_teams_with_votes(pdf_matches, votes_db) -> set:
     """Restituisce le sigle delle squadre di Serie A gia' scese in campo.
-    Richiede almeno 2 giocatori distinti con voto (o tutti se la squadra ha 1 solo giocatore nel PDF)
-    per evitare falsi positivi da omonimie con squadre che hanno gia' giocato.
+    Conta solo i voti numerici reali (escludendo i semplici S.V.) e richiede
+    almeno 3 giocatori distinti con voto (o almeno 2 se la squadra ha <=3 giocatori nel PDF)
+    per evitare falsi positivi da omonimie o S.V. fasulli.
     """
     if not votes_db:
         return set()
@@ -987,12 +988,17 @@ def _get_teams_with_votes(pdf_matches, votes_db) -> set:
                 team_players.setdefault(team, set()).add(pname)
                 lookup_name = _resolve_vote_lookup_name(p["name"])
                 perf = match_player_vote(lookup_name, p["role"], votes_db, default_six_if_missing=False)
-                if perf.voto is not None or perf.sv:
+                if perf.voto is not None:
                     team_voted.setdefault(team, set()).add(pname)
     played_teams = set()
     for team, voted_set in team_voted.items():
         total_in_pdf = len(team_players.get(team, set()))
-        min_needed = 1 if total_in_pdf <= 1 else 2
+        if total_in_pdf <= 1:
+            min_needed = 1
+        elif total_in_pdf <= 3:
+            min_needed = 2
+        else:
+            min_needed = 3
         if len(voted_set) >= min_needed:
             played_teams.add(team)
     return played_teams
