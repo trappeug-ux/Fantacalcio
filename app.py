@@ -30,7 +30,7 @@ except Exception:
     parse_lineup_screenshot = None
 
 st.set_page_config(
-    page_title="FantaCeccotti Live 2026/2027",
+    page_title="Fantacalcio Live 2026/2027",
     page_icon="⚽",
     layout="wide",
     initial_sidebar_state="auto",
@@ -642,8 +642,8 @@ st.markdown(
         <div class="fc-header-left">
             <div style="font-size: 1.8rem; line-height: 1;">⚽</div>
             <div>
-                <div class="fc-header-title">FANTACECCOTTI 2026/2027</div>
-                <div class="fc-header-sub">Diretta Live &amp; Calcolatore Ufficiale della Lega</div>
+                <div class="fc-header-title">FANTACALCIO 2026/2027</div>
+                <div class="fc-header-sub">Diretta Live &amp; Calcolatore della Lega</div>
             </div>
         </div>
         <div class="fc-live-pill">● MATCHDAY LIVE</div>
@@ -1262,7 +1262,7 @@ def render_summary_table_html(res) -> str:
 # ==============================================================================
 
 MASCOTS_HTML = """
-<div class="fc-mascot-strip" title="Le mascotte ufficiali della FantaCeccotti">
+<div class="fc-mascot-strip" title="Le mascotte della Lega">
     🐟 🐓 🐗 🍖 🌭 🥩 🥓 🌹 🐱
 </div>
 """
@@ -1314,7 +1314,7 @@ with tab_live:
         else:
             st.warning("Nessun voto ancora caricato. Premi **Aggiorna Voti Live** qui sopra.")
 
-        wa_lines = ["⚽ *DIRETTA FANTACECCOTTI*"]
+        wa_lines = ["⚽ *DIRETTA FANTACALCIO*"]
         if st.session_state.last_live_update:
             wa_lines.append(f"_Aggiornamento ore {st.session_state.last_live_update}_")
         wa_lines.append("")
