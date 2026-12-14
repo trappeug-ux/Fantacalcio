@@ -1056,17 +1056,40 @@ def df_to_performances(df: pd.DataFrame):
     return perfs
 
 
-def _count_played(players_list, votes_db, played_teams=None):
-    """Conta quanti titolari hanno gia' un voto reale (o S.V.) su Fantapiu3."""
+def _count_played(final_players, squad_players, votes_db, played_teams=None):
+    """Conta quanti degli 11 effettivi della formazione finale (inclusi i subentrati)
+    appartengono a squadre gia' scese in campo.
+    """
+    if not votes_db or not played_teams:
+        return 0
+    team_by_name = {}
+    for p in squad_players:
+        pname = (p.get("name") or "").strip().lower()
+        t = (p.get("team") or "").strip().upper()
+        if pname and t:
+            team_by_name[pname] = t
+
     played = 0
-    for p in players_list:
-        team = (p.get("team") or "").strip().upper()
-        if played_teams is not None and team and team not in played_teams:
+    for p in final_players:
+        raw_name = (p.name or "").strip()
+        if p.is_riserva_ufficio or p.is_mancante:
+            m_orig = re.search(r"\((.+?)\)", raw_name)
+            orig_key = m_orig.group(1).strip().lower() if m_orig else ""
+            team = team_by_name.get(orig_key, "")
+            if not team or team in played_teams:
+                played += 1
             continue
-        lookup_name = _resolve_vote_lookup_name(p["name"])
-        perf = match_player_vote(lookup_name, p["role"], votes_db, default_six_if_missing=False)
-        if perf.voto is not None or perf.sv:
-            played += 1
+
+        key = raw_name.lower()
+        team = team_by_name.get(key, "")
+        if team:
+            if team in played_teams:
+                played += 1
+        else:
+            lookup_name = _resolve_vote_lookup_name(raw_name)
+            perf = match_player_vote(lookup_name, p.role, votes_db, default_six_if_missing=False)
+            if perf.voto is not None or perf.sv:
+                played += 1
     return played
 
 
@@ -1331,8 +1354,18 @@ with tab_live:
             a_team = TeamLineup(m["away_name"], df_to_performances(df_as), df_to_performances(df_ab))
             res = calculate_match(h_team, a_team, campo_neutro=campo_neutro)
 
-            h_played = _count_played(m["home_starters"], st.session_state.votes_db, played_teams=played_teams)
-            a_played = _count_played(m["away_starters"], st.session_state.votes_db, played_teams=played_teams)
+            h_played = _count_played(
+                res["home"]["players"],
+                m["home_starters"] + m["home_bench"],
+                st.session_state.votes_db,
+                played_teams=played_teams,
+            )
+            a_played = _count_played(
+                res["away"]["players"],
+                m["away_starters"] + m["away_bench"],
+                st.session_state.votes_db,
+                played_teams=played_teams,
+            )
 
             wa_lines.append(
                 f"• *{res['home_name']}* {res['goals_home']}-{res['goals_away']} *{res['away_name']}* "
