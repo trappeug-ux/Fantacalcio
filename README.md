@@ -1,6 +1,6 @@
-# FantaCeccotti 2026/2027 - Calcolatore Automatico
+# FantaCalcio 2026/2027 - Calcolatore Automatico
 
-Web app in Python (Streamlit) per calcolare automaticamente le giornate della lega FantaCeccotti.
+Web app in Python (Streamlit) per calcolare automaticamente le giornate della lega FantaCalcio.
 
 ## Funzionalita
 - **Motore di calcolo (`rules.py`)**: implementa tutte le regole ufficiali (bonus/malus, casi S.V., massimo 3 sostituzioni, riserve d'ufficio, 4 modificatori, fattore campo +2, fasce gol, scarto minimo di 3 punti e regola sotto 59).
