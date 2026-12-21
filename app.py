@@ -1011,6 +1011,8 @@ def build_editor_df(players_list, votes_db, default_six_flag, played_teams=None)
     for p in players_list:
         lookup_name = _resolve_vote_lookup_name(p["name"])
         team = (p.get("team") or "").strip().upper()
+      if p["name"].strip().lower() == "diouf a" and team == "INT":
+            perf = PlayerPerformance(name=p["name"], role=p["role"], voto=None, sv=True)
         if default_six_flag and played_teams is not None and team and team not in played_teams:
             # Squadra di Serie A non ancora scesa in campo: assegna 6 politico diretto
             # evitando falsi agganci S.V. o omonimie con altre squadre
