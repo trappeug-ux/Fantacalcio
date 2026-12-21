@@ -306,19 +306,41 @@ def match_player_vote(
     default_six_if_missing: bool = False,
 ) -> PlayerPerformance:
     norm = normalize_name(player_name)
-    surname = norm.split()[0] if norm else ""
+    parts = norm.split()
+    surname = parts[0] if parts else ""
+    initial = parts[1][0] if len(parts) > 1 else ""
 
-    entry = votes_db.get(norm) or votes_db.get(surname)
-    if entry is None and votes_db:
-        candidates = [k for k in votes_db.keys() if k.startswith(surname)]
-        if len(candidates) == 1:
-            entry = votes_db[candidates[0]]
-        else:
-            close = get_close_matches(norm, list(votes_db.keys()), n=1, cutoff=0.72)
-            if not close and surname:
-                close = get_close_matches(surname, list(votes_db.keys()), n=1, cutoff=0.78)
-            if close:
-                entry = votes_db[close[0]]
+    # 1. Match esatto sul nome completo (es. "diouf a")
+    entry = votes_db.get(norm)
+
+    # 2. Match sul solo cognome solo se non c'è l'iniziale
+    #    oppure se il giocatore cercato è davvero l'unico con quel cognome
+    if entry is None and surname:
+        exact_surname_candidates = [
+            k for k in votes_db.keys()
+            if k == surname or k.startswith(surname + " ")
+        ]
+        if initial:
+            # Se abbiamo l'iniziale, pretendiamo che coincida
+            filtered = [
+                k for k in exact_surname_candidates
+                if len(k.split()) > 1 and k.split()[1].startswith(initial)
+            ]
+            if len(filtered) == 1:
+                entry = votes_db[filtered[0]]
+        elif len(exact_surname_candidates) == 1:
+            entry = votes_db[exact_surname_candidates[0]]
+
+    # 3. Fuzzy match solo molto stretto (cutoff alzato da 0.72 a 0.85)
+    #    per evitare falsi agganci su nomi brevi come "Diouf A"
+    if entry is None and votes_db and len(norm) >= 6:
+        close = get_close_matches(norm, list(votes_db.keys()), n=1, cutoff=0.85)
+        if close:
+            cand = close[0]
+            cand_parts = cand.split()
+            # Evita di scambiare giocatori con iniziale diversa sullo stesso cognome
+            if not (cand_parts and cand_parts[0] == surname and initial and len(cand_parts) > 1 and not cand_parts[1].startswith(initial)):
+                entry = votes_db[cand]
 
     if entry is None:
         return PlayerPerformance(
