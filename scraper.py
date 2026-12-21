@@ -351,13 +351,13 @@ def match_player_vote(
         )
 
     # <-- INSERISCI QUI IL BLOCCO -->
-    if norm in {"diouf a", "diouf"} and entry.get("voto") == 5.0 and not entry.get("sv", False):
-        return PlayerPerformance(
-            name=player_name,
-            role=role,
-            voto=6.0 if default_six_if_missing else None,
-            sv=False,
-        )
+    if "diouf" in norm:
+    return PlayerPerformance(
+        name=player_name,
+        role=role,
+        voto=6.0 if default_six_if_missing else None,
+        sv=False,
+    )
 
     return PlayerPerformance(
         name=player_name,
