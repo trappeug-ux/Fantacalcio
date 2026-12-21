@@ -1,5 +1,5 @@
 """
-Web App Streamlit - Calcolatore Automatico FantaCeccotti 2026/2027
+Web App Streamlit - Calcolatore Automatico Fantacalcio 2026/2027
 Supporta:
   1. Caricamento diretto del PDF delle formazioni da fmsReVo (tutte le partite, senza API key)
   2. Caricamento da screenshot (con Gemini API Key)
@@ -1389,6 +1389,14 @@ with tab_live:
                         unsafe_allow_html=True,
                     )
                 st.markdown(render_summary_table_html(res), unsafe_allow_html=True)
+                if st.session_state.votes_db:
+                    matched_debug = []
+                    for grp in ("home_starters", "home_bench", "away_starters", "away_bench"):
+                        for pl in m.get(grp, []):
+                            lk = _resolve_vote_lookup_name(pl["name"])
+                            pr = match_player_vote(lk, pl["role"], st.session_state.votes_db, default_six_if_missing=False)
+                            matched_debug.append(f"{pl['name']} -> {lk} (voto={pr.voto}, sv={pr.sv})")
+                    st.caption("Debug aggancio voti: " + " | ".join(matched_debug))
 
             st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
