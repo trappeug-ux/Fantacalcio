@@ -342,22 +342,14 @@ def match_player_vote(
             if not (cand_parts and cand_parts[0] == surname and initial and len(cand_parts) > 1 and not cand_parts[1].startswith(initial)):
                 entry = votes_db[cand]
 
-   if entry is None:
+
+    if entry is None:
         return PlayerPerformance(
             name=player_name,
             role=role,
             voto=6.0 if default_six_if_missing else None,
             sv=False,
         )
-
-    # <-- INSERISCI QUI IL BLOCCO -->
-    if "diouf" in norm:
-    return PlayerPerformance(
-        name=player_name,
-        role=role,
-        voto=6.0 if default_six_if_missing else None,
-        sv=False,
-    )
 
     return PlayerPerformance(
         name=player_name,
